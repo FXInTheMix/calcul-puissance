@@ -1,5 +1,5 @@
 /* Service worker : cache hors-ligne */
-const CACHE = "calc-puissance-v1";
+const CACHE = "calc-puissance-v2";
 const ASSETS = [
   "./",
   "./index.html",
