@@ -37,7 +37,7 @@
       <h2>Mode de calcul</h2>
       <div class="segment small" role="tablist" aria-label="Mode">
         <button id="btn-mode-puissance" class="seg active" role="tab" aria-selected="true">Puissances (U, I → P, Q, S)</button>
-        <button id="btn-mode-courant" class="seg" role="tab" aria-selected="false">Courant (P, U → I)</button>
+        <button id="btn-mode-courant" class="seg" role="tab" aria-selected="false">Courant & Puissances (P ou S, U → I)</button>
       </div>
     </section>
 
@@ -65,7 +65,11 @@
       </div>
 
       <div class="field only-courant hidden">
-        <label for="inp-p">Puissance active P</label>
+        <div class="segment small" role="tablist" aria-label="Source de puissance" style="margin-bottom:10px">
+          <button id="btn-src-p" class="seg active" role="tab" aria-selected="true">Via P (active)</button>
+          <button id="btn-src-s" class="seg" role="tab" aria-selected="false">Via S (apparente)</button>
+        </div>
+        <label for="inp-p" id="label-p">Puissance active P</label>
         <div class="input-row">
           <input id="inp-p" type="number" inputmode="decimal" step="any" placeholder="18500">
           <select id="unit-p">
@@ -122,7 +126,7 @@
 
     <section class="card examples">
       <h2>Exemples (feuille de calcul)</h2>
-      <button class="example" data-ex='{"tri":true,"u":14250,"i":662.43,"cos":1}'>16 350 kVA · 14,25 kV (transformateur)</button>
+      <button class="example" data-ex='{"tri":true,"s":16350,"u":14250,"cos":1}'>16 350 kVA · 14,25 kV (transformateur)</button>
       <button class="example" data-ex='{"tri":true,"u":230,"i":54.63,"cos":0.85}'>18 500 W · 230 V · cosφ 0,85</button>
       <button class="example" data-ex='{"tri":true,"u":690,"p":1188.54,"cos":0.85}'>1 188,5 kW · 690 V · 1 170 A · cosφ 0,85</button>
       <button class="example" data-ex='{"tri":false,"u":230,"i":1.304,"cos":1}'>300 VA · 230 V (monophasé)</button>

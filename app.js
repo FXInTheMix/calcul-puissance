@@ -15,6 +15,9 @@ const els = {
   btnMono: document.getElementById("btn-mono"),
   btnModeP: document.getElementById("btn-mode-puissance"),
   btnModeI: document.getElementById("btn-mode-courant"),
+  btnSrcP: document.getElementById("btn-src-p"),
+  btnSrcS: document.getElementById("btn-src-s"),
+  labelP: document.getElementById("label-p"),
   formula: document.getElementById("formula-display"),
   u: document.getElementById("inp-u"),
   unitU: document.getElementById("unit-u"),
@@ -36,7 +39,8 @@ const els = {
 };
 
 let triphase = true;
-let modeCourant = false; // false : U,I -> puissances ; true : P,U -> I
+let modeCourant = false; // false : U,I -> puissances ; true : P ou S, U -> I
+let srcS = false;        // en mode courant : false = saisie de P, true = saisie de S
 
 /* ---------- Formatage ---------- */
 
@@ -87,6 +91,16 @@ function computeFromPower(U, P, cosPhi, eta) {
   return { S, P, Q, I, Pu: eta !== null ? P * eta : null };
 }
 
+/* Saisie de la puissance apparente S : I = S/(k·U), P = S·cosφ, Q = S·sinφ */
+function computeFromApparent(U, S, cosPhi, eta) {
+  const k = triphase ? SQRT3 : 1;
+  const I = S / (k * U);
+  const P = S * cosPhi;
+  const sinPhi = Math.sqrt(Math.max(0, 1 - cosPhi * cosPhi));
+  const Q = S * sinPhi;
+  return { S, P, Q, I, Pu: eta !== null ? P * eta : null };
+}
+
 /* ---------- Rendu ---------- */
 
 function update() {
@@ -120,9 +134,11 @@ function update() {
     if (I === null || I < 0) return;
     r = computeFromCurrent(U, I, cosPhi, hasEta ? eta : null);
   } else {
-    const P = num(els.p) * parseFloat(els.unitP.value);
-    if (P === null || P <= 0) return;
-    r = computeFromPower(U, P, cosPhi, hasEta ? eta : null);
+    const val = num(els.p) * parseFloat(els.unitP.value);
+    if (val === null || val <= 0) return;
+    r = srcS
+      ? computeFromApparent(U, val, cosPhi, hasEta ? eta : null)
+      : computeFromPower(U, val, cosPhi, hasEta ? eta : null);
   }
 
   els.outS.textContent = fmt(r.S, "VA");
@@ -165,10 +181,31 @@ function setMode(courant) {
   update();
 }
 
+/* En mode courant : saisie via P (active) ou S (apparente) */
+function setSource(s) {
+  srcS = s;
+  els.btnSrcP.classList.toggle("active", !s);
+  els.btnSrcS.classList.toggle("active", s);
+  els.btnSrcP.setAttribute("aria-selected", String(!s));
+  els.btnSrcS.setAttribute("aria-selected", String(s));
+  if (s) {
+    els.labelP.textContent = "Puissance apparente S";
+    els.unitP.options[0].textContent = "VA";
+    els.unitP.options[1].textContent = "kVA";
+  } else {
+    els.labelP.textContent = "Puissance active P";
+    els.unitP.options[0].textContent = "W";
+    els.unitP.options[1].textContent = "kW";
+  }
+  update();
+}
+
 els.btnTri.addEventListener("click", () => setTriphase(true));
 els.btnMono.addEventListener("click", () => setTriphase(false));
 els.btnModeP.addEventListener("click", () => setMode(false));
 els.btnModeI.addEventListener("click", () => setMode(true));
+els.btnSrcP.addEventListener("click", () => setSource(false));
+els.btnSrcS.addEventListener("click", () => setSource(true));
 
 [els.u, els.i, els.p, els.cos, els.eta].forEach((el) =>
   el.addEventListener("input", update)
@@ -184,8 +221,14 @@ els.examples.forEach((btn) => {
     els.u.value = ex.u >= 1000 ? ex.u / 1000 : ex.u;
     if (ex.p !== undefined) {
       setMode(true);
+      setSource(false);
       els.unitP.value = "1000";
       els.p.value = ex.p / 1000;
+    } else if (ex.s !== undefined) {
+      setMode(true);
+      setSource(true);
+      els.unitP.value = "1000";
+      els.p.value = ex.s / 1000;
     } else if (ex.i !== undefined) {
       setMode(false);
       els.i.value = ex.i;
@@ -204,6 +247,7 @@ function save() {
       JSON.stringify({
         tri: triphase,
         mode: modeCourant,
+        srcS: srcS,
         u: els.u.value, unitU: els.unitU.value,
         i: els.i.value, p: els.p.value, unitP: els.unitP.value,
         cos: els.cos.value, eta: els.eta.value,
@@ -217,6 +261,7 @@ function restore() {
     if (!s) return;
     setTriphase(!!s.tri);
     setMode(!!s.mode);
+    setSource(!!s.srcS);
     els.u.value = s.u || "";
     els.unitU.value = s.unitU || "1";
     els.i.value = s.i || "";

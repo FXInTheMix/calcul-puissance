@@ -16,7 +16,7 @@ Unités : V ou kV, W ou kW — le facteur 1000 est géré automatiquement.
 
 ## Fichiers
 
-- `index.html` — interface (deux modes : « Puissances (U, I → P, Q, S) » et « Courant (P, U → I) »)
+- `index.html` — interface (deux modes : « Puissances (U, I → P, Q, S) » et « Courant & Puissances (P ou S, U → I) », la saisie pouvant se faire via la puissance active P **ou** la puissance apparente S)
 - `style.css` — thème sombre, responsive mobile
 - `app.js` — calculs, exemples pré-remplis, sauvegarde de la saisie (localStorage)
 - `manifest.json`, `sw.js` — installation sur l'écran d'accueil + fonctionnement hors-ligne
