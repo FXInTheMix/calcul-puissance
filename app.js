@@ -63,6 +63,15 @@ function num(el) {
   return isFinite(v) ? v : null;
 }
 
+/* Courant : toujours affiché en ampères */
+function fmtA(v) {
+  if (!isFinite(v)) return "—";
+  let s;
+  if (Math.abs(v) >= 1000) s = v.toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f");
+  else s = v.toFixed(2);
+  return s.replace(".", ",") + " A";
+}
+
 function readCos() {
   const v = num(els.cos);
   if (v === null) return 1;
@@ -144,7 +153,7 @@ function update() {
   els.outS.textContent = fmt(r.S, "VA");
   els.outP.textContent = fmt(r.P, "W");
   els.outQ.textContent = fmt(r.Q, "VAR");
-  els.outI.textContent = fmt(r.I, "A");
+  els.outI.textContent = fmtA(r.I);
   if (hasEta) els.outPu.textContent = fmt(r.Pu, "W");
 }
 
