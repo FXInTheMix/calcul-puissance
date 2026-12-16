@@ -1,0 +1,183 @@
+:root {
+  --bg: #0b1220;
+  --card: #141d31;
+  --card2: #1a2540;
+  --text: #e8edf7;
+  --muted: #93a1bd;
+  --accent: #4da3ff;
+  --accent2: #ffb64d;
+  --ok: #4dd88a;
+  --danger: #ff6b6b;
+  --border: #263352;
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding: max(16px, env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+header { text-align: center; padding: 12px 0 20px; }
+header h1 { font-size: 1.5rem; letter-spacing: 0.3px; }
+.subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+
+main { display: flex; flex-direction: column; gap: 14px; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+.card h2 {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+/* Segments */
+.segment {
+  display: flex;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 4px;
+  gap: 4px;
+}
+.segment.small .seg { font-size: 0.82rem; padding: 8px 6px; }
+.seg {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.95rem;
+  font-weight: 600;
+  padding: 10px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.seg.active { background: var(--accent); color: #04101f; }
+.seg:not(.active):hover { color: var(--text); }
+
+.formula {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Champs */
+.field { margin-bottom: 14px; }
+.field:last-child { margin-bottom: 0; }
+.field label {
+  display: block;
+  font-size: 0.88rem;
+  margin-bottom: 6px;
+  color: var(--text);
+}
+.field .hint { color: var(--muted); font-size: 0.78rem; }
+
+.input-row { display: flex; gap: 8px; align-items: stretch; }
+
+input[type="number"] {
+  flex: 1;
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 1.05rem;
+  padding: 12px;
+  font-variant-numeric: tabular-nums;
+}
+input[type="number"]:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+select {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 0.95rem;
+  padding: 0 12px;
+  cursor: pointer;
+}
+
+.unit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+/* Résultats */
+.results .result {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+}
+.results .result:last-of-type { border-bottom: none; }
+.r-label { color: var(--muted); font-size: 0.9rem; }
+.r-value {
+  font-size: 1.15rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.r-value.reactive { color: var(--accent2); }
+.result.secondary .r-value { font-size: 1rem; font-weight: 600; color: var(--ok); }
+
+.error {
+  margin-top: 10px;
+  color: var(--danger);
+  font-size: 0.88rem;
+}
+
+.hidden { display: none !important; }
+
+/* Exemples */
+.examples .example {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 0.88rem;
+  padding: 11px 13px;
+  margin-bottom: 8px;
+  cursor: pointer;
+}
+.examples .example:last-child { margin-bottom: 0; }
+.examples .example:hover { border-color: var(--accent); }
+
+footer {
+  margin-top: 20px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}

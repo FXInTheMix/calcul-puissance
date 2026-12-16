@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1220">
+  <!-- iOS : plein écran depuis l'écran d'accueil -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Puissance">
+  <meta name="description" content="Calculatrice de puissance électrique : apparente S, active P, réactive Q, courant I — triphasé et monophasé, avec rendement.">
+  <title>Calcul Puissance</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>⚡ Calcul Puissance</h1>
+    <p class="subtitle">Puissance apparente · active · réactive</p>
+  </header>
+
+  <main>
+    <!-- Régime : triphasé / monophasé -->
+    <section class="card">
+      <div class="segment" role="tablist" aria-label="Régime">
+        <button id="btn-tri" class="seg active" role="tab" aria-selected="true">Triphasé</button>
+        <button id="btn-mono" class="seg" role="tab" aria-selected="false">Monophasé</button>
+      </div>
+      <p class="formula" id="formula-display">S = √3·U·I &nbsp;·&nbsp; P = √3·U·I·cosφ &nbsp;·&nbsp; Q = √3·U·I·sinφ</p>
+    </section>
+
+    <!-- Mode de calcul -->
+    <section class="card">
+      <h2>Mode de calcul</h2>
+      <div class="segment small" role="tablist" aria-label="Mode">
+        <button id="btn-mode-puissance" class="seg active" role="tab" aria-selected="true">Puissances (U, I → P, Q, S)</button>
+        <button id="btn-mode-courant" class="seg" role="tab" aria-selected="false">Courant (P, U → I)</button>
+      </div>
+    </section>
+
+    <!-- Saisies -->
+    <section class="card">
+      <h2>Saisie</h2>
+
+      <div class="field">
+        <label for="inp-u">Tension U</label>
+        <div class="input-row">
+          <input id="inp-u" type="number" inputmode="decimal" min="0" step="any" placeholder="230">
+          <select id="unit-u">
+            <option value="1" selected>V</option>
+            <option value="1000">kV</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field only-puissance">
+        <label for="inp-i">Courant I</label>
+        <div class="input-row">
+          <input id="inp-i" type="number" inputmode="decimal" min="0" step="any" placeholder="16">
+          <span class="unit">A</span>
+        </div>
+      </div>
+
+      <div class="field only-courant hidden">
+        <label for="inp-p">Puissance active P</label>
+        <div class="input-row">
+          <input id="inp-p" type="number" inputmode="decimal" step="any" placeholder="18500">
+          <select id="unit-p">
+            <option value="1" selected>W</option>
+            <option value="1000">kW</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="inp-cos">Facteur de puissance cosφ <span class="hint">(0 – 1, vide = 1)</span></label>
+        <div class="input-row">
+          <input id="inp-cos" type="number" inputmode="decimal" min="0" max="1" step="0.01" placeholder="0.85">
+          <span class="unit">—</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="inp-eta">Rendement η <span class="hint">(0 – 1, vide = ignoré)</span></label>
+        <div class="input-row">
+          <input id="inp-eta" type="number" inputmode="decimal" min="0" max="1" step="0.001" placeholder="0.952">
+          <span class="unit">—</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Résultats -->
+    <section class="card results">
+      <h2>Résultats</h2>
+      <div id="results-body">
+        <div class="result">
+          <span class="r-label">Puissance apparente S</span>
+          <span class="r-value" id="out-s">—</span>
+        </div>
+        <div class="result">
+          <span class="r-label">Puissance active P</span>
+          <span class="r-value" id="out-p">—</span>
+        </div>
+        <div class="result">
+          <span class="r-label">Puissance réactive Q</span>
+          <span class="r-value reactive" id="out-q">—</span>
+        </div>
+        <div class="result">
+          <span class="r-label">Courant I</span>
+          <span class="r-value" id="out-i">—</span>
+        </div>
+        <div class="result secondary" id="row-eta">
+          <span class="r-label">P utile (×η)</span>
+          <span class="r-value" id="out-pu">—</span>
+        </div>
+      </div>
+      <p class="error hidden" id="error" role="alert"></p>
+    </section>
+
+    <section class="card examples">
+      <h2>Exemples (feuille de calcul)</h2>
+      <button class="example" data-ex='{"tri":true,"u":14250,"i":662.43,"cos":1}'>16 350 kVA · 14,25 kV (transformateur)</button>
+      <button class="example" data-ex='{"tri":true,"u":230,"i":54.63,"cos":0.85}'>18 500 W · 230 V · cosφ 0,85</button>
+      <button class="example" data-ex='{"tri":true,"u":690,"p":1188.54,"cos":0.85}'>1 188,5 kW · 690 V · 1 170 A · cosφ 0,85</button>
+      <button class="example" data-ex='{"tri":false,"u":230,"i":1.304,"cos":1}'>300 VA · 230 V (monophasé)</button>
+    </section>
+  </main>
+
+  <footer>
+    <p>S = √3·U·I (tri) · S = U·I (mono) — S² = P² + Q² — sinφ = √(1−cos²φ)</p>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.register('sw.js').catch(() => {}));
+    }
+  </script>
+</body>
+</html>
